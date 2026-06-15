@@ -1,0 +1,3 @@
+For debit card dispute cases, the operations team should verify the transaction date, amount,
+merchant reference, and customer statement. If the dispute is reported within the allowed window,
+the bank can create a dispute ticket and mark the case as under investigation.

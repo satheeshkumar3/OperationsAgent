@@ -1,0 +1,3 @@
+KYC verification requires the customer's full name, date of birth, government identity proof,
+and address proof. If any mandatory document is missing, the case must remain in pending review
+until the customer submits the required document set.

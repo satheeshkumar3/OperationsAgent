@@ -1,0 +1,46 @@
+# python-agent/.dockerignore
+
+# Version control
+.git
+.gitignore
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files (secrets must never go into the image)
+.env
+.env.*
+!.env.example
+
+# Test suite
+tests/
+pytest.ini
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+
+# Documentation
+*.md
+docs/
+
+# Knowledge files — loaded at runtime via volume mount or COPY in Dockerfile
+# (already copied explicitly in Dockerfile; listed here as documentation)
+# knowledge/   ← intentionally NOT ignored — Dockerfile COPYs it into the image

@@ -1,0 +1,3 @@
+An account freeze request must be logged with reason, customer identifier, request source,
+and operator details. Freezing an account is a restricted operation and should require explicit
+authorization and audit logging before completion.

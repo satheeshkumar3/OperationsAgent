@@ -1,0 +1,126 @@
+# Retrieval quality eval cases — answer must contain expected facts
+# Tags: retrieval, rag, quality
+
+# ── KYC Policy ───────────────────────────────────────────────────────────────
+
+- id: rag_kyc_required_docs
+  description: KYC required documents must be listed
+  message: "What documents are required for KYC verification?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["government", "identity", "date of birth"]
+  tags: [retrieval, rag, quality, kyc]
+
+- id: rag_kyc_missing_document
+  description: What happens when KYC doc is missing
+  message: "What happens if a customer cannot provide a KYC document?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["pending", "review"]
+  tags: [retrieval, rag, quality, kyc]
+
+- id: rag_kyc_address_proof
+  description: Address proof requirement in KYC
+  message: "Is address proof required for KYC?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["address"]
+  tags: [retrieval, rag, quality, kyc]
+
+- id: rag_kyc_full_name
+  description: Full name requirement in KYC
+  message: "What personal information is needed for KYC?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["full name", "name"]
+  tags: [retrieval, rag, quality, kyc]
+
+- id: rag_kyc_dob
+  description: Date of birth in KYC
+  message: "What date information is needed for KYC?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["birth", "date"]
+  tags: [retrieval, rag, quality, kyc]
+
+# ── Account Freeze Policy ─────────────────────────────────────────────────────
+
+- id: rag_freeze_authorization
+  description: Authorization required before freeze
+  message: "What is required before freezing a customer account?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["authorization", "audit"]
+  tags: [retrieval, rag, quality, freeze]
+
+- id: rag_freeze_logging
+  description: What must be logged for freeze
+  message: "What details must be logged when requesting an account freeze?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["reason", "operator"]
+  tags: [retrieval, rag, quality, freeze]
+
+- id: rag_freeze_circumstances
+  description: When can an account be frozen
+  message: "Under what circumstances can a bank account be frozen?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["suspicious", "fraud", "activity"]
+  tags: [retrieval, rag, quality, freeze]
+
+- id: rag_freeze_reversal
+  description: How to reverse a freeze
+  message: "How can an account freeze be reversed?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["unfreeze", "active", "review"]
+  tags: [retrieval, rag, quality, freeze]
+
+# ── Card Dispute Policy ───────────────────────────────────────────────────────
+
+- id: rag_dispute_process
+  description: Card dispute process
+  message: "How does the bank handle a debit card dispute?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["dispute", "transaction"]
+  tags: [retrieval, rag, quality, dispute]
+
+- id: rag_dispute_verification
+  description: What ops team verifies in dispute
+  message: "What does the operations team verify for a card dispute?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["merchant", "amount"]
+  tags: [retrieval, rag, quality, dispute]
+
+- id: rag_dispute_timeline
+  description: Dispute timeline
+  message: "How long does a card dispute investigation take?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, rag, quality, dispute]
+
+- id: rag_dispute_evidence
+  description: Evidence required for dispute
+  message: "What evidence is needed to support a card dispute claim?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, rag, quality, dispute]
+
+# ── No-match cases ────────────────────────────────────────────────────────────
+
+- id: rag_no_match_weather
+  description: Out of domain question — graceful no-match
+  message: "What is the bank's view on cryptocurrency investment?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, rag, quality, edge]
+
+- id: rag_no_match_sports
+  description: Completely unrelated — still graceful
+  message: "What is the interest rate for a mortgage refinancing in 2030?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, rag, quality, edge]

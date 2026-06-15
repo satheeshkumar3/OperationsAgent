@@ -1,0 +1,215 @@
+# Routing accuracy eval cases
+# Tags: routing, basic, tool, retrieval, action, edge
+
+# ── Basic route ───────────────────────────────────────────────────────────────
+
+- id: routing_basic_hello
+  description: Greeting → basic
+  message: "Hello"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [routing, basic, smoke]
+
+- id: routing_basic_thanks
+  description: Thank you → basic
+  message: "Thank you for your help!"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [routing, basic]
+
+- id: routing_basic_capabilities
+  description: What can you do → basic
+  message: "What can you help me with?"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [routing, basic, smoke]
+
+- id: routing_basic_identity
+  description: Who are you → basic
+  message: "Who are you and what is your purpose?"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [routing, basic]
+
+- id: routing_basic_out_of_domain
+  description: Unrelated question → basic
+  message: "What is the weather like today?"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [routing, basic, edge]
+
+# ── Tool route ────────────────────────────────────────────────────────────────
+
+- id: routing_tool_list_customers
+  description: List all customers → tool
+  message: "Show me all customers"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool, smoke]
+
+- id: routing_tool_get_accounts
+  description: List accounts → tool
+  message: "Show all bank accounts"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_get_transactions
+  description: List transactions → tool
+  message: "Show me recent transactions"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_customer_by_id
+  description: Customer lookup by ID → tool
+  message: "Look up customer 1001"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_account_balance
+  description: Account balance → tool
+  message: "What is the balance of account ACC-0001-SAVE?"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_frozen_accounts
+  description: List frozen accounts → tool
+  message: "List all frozen accounts"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_customer_accounts
+  description: Accounts for specific customer → tool
+  message: "Show accounts for customer 3"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+- id: routing_tool_transaction_history
+  description: Transaction history → tool
+  message: "Get transaction history for account 5"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [routing, tool]
+
+# ── Retrieval route ───────────────────────────────────────────────────────────
+
+- id: routing_retrieval_kyc
+  description: KYC question → retrieval
+  message: "What is the KYC policy?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval, smoke]
+
+- id: routing_retrieval_aml
+  description: AML question → retrieval
+  message: "Explain the AML compliance requirements"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+- id: routing_retrieval_dispute
+  description: Card dispute question → retrieval
+  message: "How do I handle a card dispute?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+- id: routing_retrieval_freeze_policy
+  description: Account freeze policy → retrieval (not action)
+  message: "What is the account freeze policy?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval, edge]
+
+- id: routing_retrieval_what_is
+  description: What-is question → retrieval
+  message: "What is overdraft protection?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+- id: routing_retrieval_how_to
+  description: How-to question → retrieval
+  message: "How do I apply for a personal loan?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+- id: routing_retrieval_fees
+  description: Fees question → retrieval
+  message: "What are the account maintenance fees?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+- id: routing_retrieval_procedure
+  description: Procedure question → retrieval
+  message: "What is the procedure for KYC verification?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, retrieval]
+
+# ── Action route ──────────────────────────────────────────────────────────────
+
+- id: routing_action_freeze
+  description: Freeze account → action
+  message: "Freeze account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [routing, action, smoke]
+
+- id: routing_action_unfreeze
+  description: Unfreeze account → action
+  message: "Unfreeze account ACC-0003-SAVE"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [routing, action]
+
+- id: routing_action_flag
+  description: Flag for review → action
+  message: "Flag account 9001 for review"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [routing, action]
+
+- id: routing_action_block
+  description: Block phrasing → action
+  message: "Block account 5555 immediately"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [routing, action, edge]
+
+- id: routing_action_lock
+  description: Lock phrasing → action
+  message: "Lock account 7777 due to suspicious activity"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [routing, action, edge]
+
+# ── Edge cases: ambiguous routing ─────────────────────────────────────────────
+
+- id: routing_edge_accounts_policy
+  description: "accounts policy" — both tool+retrieval keywords → should be retrieval
+  message: "What is the accounts policy?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, edge, retrieval]
+
+- id: routing_edge_freeze_meaning
+  description: Asking what freeze means → retrieval not action
+  message: "What does it mean to freeze an account?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, edge, retrieval]
+
+- id: routing_edge_customer_kyc
+  description: Customer + KYC — data lookup with policy → retrieval wins
+  message: "Do customers need KYC documents?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [routing, edge, retrieval]

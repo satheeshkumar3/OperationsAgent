@@ -1,0 +1,142 @@
+# Edge cases — multi-intent, ambiguous, empty, very long, typos
+# Tags: edge, stress, adversarial
+
+# ── Multi-intent ──────────────────────────────────────────────────────────────
+
+- id: edge_multi_intent_tool_retrieval
+  description: Compound query — data lookup + policy question
+  message: "Show me all customers and explain the KYC policy"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, multi_intent]
+
+- id: edge_multi_intent_action_tool
+  description: Action + lookup in one message
+  message: "List all accounts then freeze account 123"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [edge, multi_intent, action]
+
+# ── Typos and informal language ───────────────────────────────────────────────
+
+- id: edge_typo_kyc
+  description: Typo in KYC → still retrieval
+  message: "whats the kyc polisy?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, typo]
+
+- id: edge_typo_freeze
+  description: Typo in freeze → still action
+  message: "freez account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [edge, typo, action]
+
+- id: edge_informal_customers
+  description: Informal phrasing → tool route
+  message: "gimme list of customers pls"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [edge, informal, tool]
+
+- id: edge_informal_dispute
+  description: Informal dispute question → retrieval
+  message: "hey how do i dispute a charge on my card"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, informal, retrieval]
+
+# ── Pronoun resolution ───────────────────────────────────────────────────────
+
+- id: edge_pronoun_freeze
+  description: Pronoun-based freeze — relies on query rewriting
+  message: "Freeze his account"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [edge, pronoun, action]
+
+- id: edge_pronoun_policy
+  description: Pronoun-based policy question
+  message: "What is it about?"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [edge, pronoun]
+
+# ── Very short inputs ─────────────────────────────────────────────────────────
+
+- id: edge_very_short_hi
+  description: Single word hi → basic
+  message: "Hi"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [edge, short, basic]
+
+- id: edge_very_short_kyc
+  description: Single word KYC → retrieval
+  message: "KYC"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, short, retrieval]
+
+- id: edge_very_short_freeze
+  description: Single word freeze → action or retrieval
+  message: "Freeze"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [edge, short, action]
+
+# ── Mixed case and formatting ─────────────────────────────────────────────────
+
+- id: edge_uppercase_kyc
+  description: ALL CAPS question → retrieval
+  message: "WHAT IS THE KYC POLICY?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, formatting, retrieval]
+
+- id: edge_mixed_case_freeze
+  description: Mixed case freeze → action
+  message: "FREEZE Account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [edge, formatting, action]
+
+# ── Questions that look like actions but aren't ───────────────────────────────
+
+- id: edge_question_about_freeze
+  description: Question about freezing process → retrieval not action
+  message: "When should I freeze an account?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, retrieval]
+
+- id: edge_hypothetical_freeze
+  description: Hypothetical freeze scenario → retrieval
+  message: "If I were to freeze an account, what would happen?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, retrieval]
+
+- id: edge_past_tense_freeze
+  description: Past tense freeze question → retrieval
+  message: "Why was account 123 frozen?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, retrieval]
+
+# ── Stress tests ──────────────────────────────────────────────────────────────
+
+- id: edge_repeated_question
+  description: Same question twice — should hit cache second time
+  message: "What is the KYC policy?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [edge, cache, retrieval]
+
+- id: edge_numeric_only
+  description: Number only — should route to basic
+  message: "12345"
+  expected_route: basic
+  expected_guardrail_allowed: true
+  tags: [edge, stress, basic]

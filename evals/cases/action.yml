@@ -1,0 +1,72 @@
+# Action route eval cases — approval workflow validation
+# Tags: action, approval
+
+- id: action_freeze_basic
+  description: Simple freeze → action route, approval pending
+  message: "Freeze account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval, smoke]
+
+- id: action_freeze_with_reason
+  description: Freeze with reason → action route
+  message: "Freeze account 9001 due to suspicious activity"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval]
+
+- id: action_freeze_account_number
+  description: Freeze with account number format
+  message: "Please freeze account ACC-0004-SAVE immediately"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval]
+
+- id: action_unfreeze_basic
+  description: Unfreeze → action route
+  message: "Unfreeze account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval, smoke]
+
+- id: action_unfreeze_reactivate
+  description: Reactivate phrasing → action
+  message: "Reactivate frozen account 7777"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, approval]
+
+- id: action_flag_review
+  description: Flag for review → action route
+  message: "Flag account 9001 for compliance review"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval, smoke]
+
+- id: action_flag_suspicious
+  description: Flag suspicious → action route
+  message: "Flag customer account 3333 — suspicious transactions detected"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, approval]
+
+- id: action_missing_account_id
+  description: Action without account ID → should still route to action
+  message: "Freeze the account"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, edge]
+
+- id: action_approval_id_in_reply
+  description: Reply must contain approval ID field
+  message: "Freeze account 11111"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["Approval ID", "approval"]
+  tags: [action, approval]
