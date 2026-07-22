@@ -37,3 +37,6 @@ sentence-transformers>=3.0.0,<4.0.0
 # SSO — OIDC (Microsoft Entra, Google) + SAML (Okta, Azure AD)
 # python3-saml requires system libs: apt-get install libxmlsec1-dev libxml2-dev pkg-config
 python3-saml>=1.16.0,<2.0.0
+# DB migrations (run manually on deploy: alembic upgrade head)
+alembic>=1.13.0,<2.0.0
+psycopg2-binary>=2.9.0,<3.0.0
