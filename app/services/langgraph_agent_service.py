@@ -696,9 +696,8 @@ class LangGraphAgentService:
                 )
             )
 
-        # asyncio.shield() protects the trace coroutine from cancellation on
-        # SIGTERM so the record is not lost when the worker shuts down mid-request.
-        asyncio.create_task(
+        # asyncio.shield() returns a Future, not a coroutine, so use ensure_future.
+        asyncio.ensure_future(
             asyncio.shield(
                 self.observability_service.record_trace(
                     trace_id=trace_id, session_id=sid, username=username,
