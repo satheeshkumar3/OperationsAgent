@@ -15,7 +15,7 @@ INSERT INTO approval_requests
      status, decided_by, decided_at, decision_reason,
      executed_at, execution_result)
 VALUES
-    (:id, :action, :params::jsonb, :reason, :requested_by, :requested_at,
+    (:id, :action, CAST(:params AS jsonb), :reason, :requested_by, :requested_at,
      :status, :decided_by, :decided_at, :decision_reason,
      :executed_at, :execution_result)
 ON CONFLICT (id) DO UPDATE SET
