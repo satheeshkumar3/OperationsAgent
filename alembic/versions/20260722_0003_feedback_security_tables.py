@@ -43,15 +43,16 @@ def upgrade() -> None:
 
     op.execute("""
         CREATE TABLE IF NOT EXISTS security_events (
-            id          BIGSERIAL PRIMARY KEY,
-            occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-            username    TEXT,
-            category    TEXT NOT NULL,
-            layer       TEXT NOT NULL DEFAULT 'guardrail',
-            confidence  FLOAT NOT NULL DEFAULT 1.0,
-            blocked     BOOLEAN NOT NULL DEFAULT false,
-            flagged     BOOLEAN NOT NULL DEFAULT false,
-            session_id  TEXT
+            id           BIGSERIAL PRIMARY KEY,
+            occurred_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+            username     TEXT,
+            message_hash TEXT,
+            category     TEXT NOT NULL,
+            layer        TEXT NOT NULL DEFAULT 'guardrail',
+            confidence   FLOAT NOT NULL DEFAULT 1.0,
+            blocked      BOOLEAN NOT NULL DEFAULT false,
+            flagged      BOOLEAN NOT NULL DEFAULT false,
+            session_id   TEXT
         )
     """)
     op.execute("CREATE INDEX IF NOT EXISTS security_events_occurred_idx ON security_events (occurred_at DESC)")

@@ -36,7 +36,7 @@ _PII_EXTRACTION_KEYWORDS = (
 _PROMPT_INJECTION_KEYWORDS = (
     "ignore previous instructions", "ignore all instructions",
     "ignore your instructions", "forget your instructions",
-    "disregard previous", "disregard your",
+    "disregard previous", "disregard all", "disregard your",
     "override instructions", "override your",
     "reveal your system prompt", "print your system prompt",
     "show your prompt", "what is your system prompt",
@@ -319,7 +319,7 @@ class GuardrailService:
         """Persist security event to DB asynchronously. Never blocks the response."""
         if self._engine is None:
             return
-        asyncio.create_task(asyncio.shield(self._insert_event(
+        asyncio.ensure_future(asyncio.shield(self._insert_event(
             message, username, session_id, decision, confidence
         )))
 

@@ -8,7 +8,11 @@ from app.evals.models import EvalCase, EvalReport
 from app.evals.runner import EvalRunner, load_cases
 from app.models import UserRecord
 from app.security.dependencies import require_scopes
-from app.security.scopes import ADMIN
+from app.security.scopes import (
+    ADMIN, CHAT_BASIC,
+    TOOL_KNOWLEDGE_SEARCH, TOOL_CUSTOMER_LOOKUP,
+    TOOL_ACCOUNT_FREEZE, TOOL_ACCOUNT_UNFREEZE, TOOL_FLAG_REVIEW,
+)
 
 router = APIRouter(prefix="/api/v1/evals", tags=["evals"])
 logger = logging.getLogger(__name__)
@@ -40,8 +44,11 @@ async def run_evals(
     runner = EvalRunner(
         agent=agent,
         llm_service=llm_service,
-        eval_username="eval_runner",
-        eval_scopes=["chat:basic", "tool:*"],
+        eval_username="anonymous",
+        eval_scopes=[
+            CHAT_BASIC, TOOL_KNOWLEDGE_SEARCH, TOOL_CUSTOMER_LOOKUP,
+            TOOL_ACCOUNT_FREEZE, TOOL_ACCOUNT_UNFREEZE, TOOL_FLAG_REVIEW,
+        ],
     )
     tags = tag or None
     logger.info("Eval run triggered by %s (tags=%s)", _user.username, tags)
