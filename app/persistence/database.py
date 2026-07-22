@@ -301,7 +301,7 @@ async def _run_alembic_upgrade(engine: AsyncEngine) -> None:
 
     logger.info("Schema bootstrap: running alembic upgrade head")
 
-    async_url = str(engine.url)
+    async_url = engine.url.render_as_string(hide_password=False)
     sync_url = (
         async_url
         .replace("postgresql+asyncpg://", "postgresql+psycopg2://")
@@ -310,9 +310,17 @@ async def _run_alembic_upgrade(engine: AsyncEngine) -> None:
     ini_path = Path(__file__).resolve().parents[2] / "alembic.ini"
     env = {**os.environ, "DATABASE_URL": sync_url}
 
+    # Invoke the installed `alembic` console script directly (next to the
+    # venv's python interpreter) rather than `-m alembic` (alembic ships no
+    # __main__.py) or an in-process import (the repo's own migrations
+    # directory is named `alembic/`, which shadows the real package when
+    # imported from a process whose cwd is the project root).
+    alembic_bin = Path(sys.executable).parent / "alembic"
+
     def _upgrade():
         return subprocess.run(
-            [sys.executable, "-m", "alembic", "-c", str(ini_path), "upgrade", "head"],
+            [str(alembic_bin), "-c", str(ini_path), "upgrade", "head"],
+            cwd=str(ini_path.parent),
             env=env,
             capture_output=True,
             text=True,

@@ -69,7 +69,7 @@ def upgrade() -> None:
             chunk_index  INT  NOT NULL,
             chunk_hash   TEXT NOT NULL,
             chunk_text   TEXT NOT NULL,
-            embedding    vector(128),
+            embedding    vector(384),
             created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             UNIQUE (source, chunk_index)
         );

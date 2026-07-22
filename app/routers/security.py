@@ -111,7 +111,7 @@ async def add_blocked_pattern(
     return BlockedPattern(**dict(row._mapping))
 
 
-@router.delete("/blocklist/{pattern_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/blocklist/{pattern_id}", status_code=status.HTTP_204_NO_CONTENT, response_model=None)
 async def delete_blocked_pattern(
     pattern_id: int,
     request: Request,

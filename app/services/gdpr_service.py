@@ -216,34 +216,34 @@ class GdprService:
     async def create_schema(self) -> None:
         """Create GDPR-related tables (idempotent)."""
         async with self._engine.begin() as conn:
-            await conn.execute(
-                text("""
-                    CREATE TABLE IF NOT EXISTS gdpr_erasure_requests (
-                        request_id       TEXT PRIMARY KEY,
-                        username         TEXT NOT NULL,
-                        reason           TEXT NOT NULL DEFAULT 'User request',
-                        requested_by     TEXT NOT NULL DEFAULT 'system',
-                        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                        expires_at       TIMESTAMPTZ NOT NULL,
-                        executed_at      TIMESTAMPTZ,
-                        FOREIGN KEY (username) REFERENCES users(username)
-                    );
-                    CREATE INDEX IF NOT EXISTS gdpr_requests_username_idx
-                        ON gdpr_erasure_requests (username);
-                    CREATE INDEX IF NOT EXISTS gdpr_requests_expires_idx
-                        ON gdpr_erasure_requests (expires_at);
-                """),
-            )
-
-            # Add is_gdpr_deleted column to conversation_turns if not exists
-            await conn.execute(
-                text("""
-                    ALTER TABLE conversation_turns
-                    ADD COLUMN IF NOT EXISTS is_gdpr_deleted BOOLEAN DEFAULT FALSE;
-                    CREATE INDEX IF NOT EXISTS conversation_turns_gdpr_idx
-                        ON conversation_turns (is_gdpr_deleted);
-                """),
-            )
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS gdpr_erasure_requests (
+                    request_id       TEXT PRIMARY KEY,
+                    username         TEXT NOT NULL,
+                    reason           TEXT NOT NULL DEFAULT 'User request',
+                    requested_by     TEXT NOT NULL DEFAULT 'system',
+                    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    expires_at       TIMESTAMPTZ NOT NULL,
+                    executed_at      TIMESTAMPTZ,
+                    FOREIGN KEY (username) REFERENCES users(username)
+                )
+            """))
+            await conn.execute(text("""
+                CREATE INDEX IF NOT EXISTS gdpr_requests_username_idx
+                    ON gdpr_erasure_requests (username)
+            """))
+            await conn.execute(text("""
+                CREATE INDEX IF NOT EXISTS gdpr_requests_expires_idx
+                    ON gdpr_erasure_requests (expires_at)
+            """))
+            await conn.execute(text("""
+                ALTER TABLE conversation_turns
+                ADD COLUMN IF NOT EXISTS is_gdpr_deleted BOOLEAN DEFAULT FALSE
+            """))
+            await conn.execute(text("""
+                CREATE INDEX IF NOT EXISTS conversation_turns_gdpr_idx
+                    ON conversation_turns (is_gdpr_deleted)
+            """))
 
         logger.info("GDPR schema initialized ✓")
 
