@@ -42,20 +42,33 @@ class SecurityEvent(BaseModel):
 async def list_security_events(
     request: Request,
     limit: int = 100,
+    blocked: bool | None = None,
+    flagged: bool | None = None,
     _user: UserRecord = Depends(require_scopes(ADMIN)),
 ) -> list[SecurityEvent]:
-    """List recent security events (blocked + flagged requests). Admin only."""
+    """List recent security events. Filter by blocked=true or flagged=true. Admin only."""
+    where_clauses = []
+    params: dict = {"limit": min(limit, 500)}
+    if blocked is not None:
+        where_clauses.append("blocked = :blocked")
+        params["blocked"] = blocked
+    if flagged is not None:
+        where_clauses.append("flagged = :flagged")
+        params["flagged"] = flagged
+    where = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
     engine = request.app.state.persistence.engine
     async with engine.connect() as conn:
         rows = await conn.execute(
-            text("""
+            text(f"""
                 SELECT id, occurred_at, username, category, layer,
                        confidence, blocked, flagged, session_id
                 FROM security_events
+                {where}
                 ORDER BY occurred_at DESC
                 LIMIT :limit
             """),
-            {"limit": min(limit, 500)},
+            params,
         )
         return [
             SecurityEvent(

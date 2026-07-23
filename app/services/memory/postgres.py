@@ -20,6 +20,14 @@ class PostgresMemoryService:
             return session_id.strip()
         return str(uuid.uuid4())
 
+    _username: str = "anonymous"
+
+    def with_username(self, username: str) -> "PostgresMemoryService":
+        """Return a copy bound to the given username for session tracking."""
+        svc = PostgresMemoryService(self._session_factory)
+        svc._username = username
+        return svc
+
     async def add_user_message(self, session_id: str, message: str) -> None:
         await self._insert_turn(session_id, role="user", message=message)
 
@@ -30,10 +38,10 @@ class PostgresMemoryService:
         async with self._session_factory() as session:
             await session.execute(
                 text(
-                    "INSERT INTO conversation_turns (session_id, role, message) "
-                    "VALUES (:session_id, :role, :message)"
+                    "INSERT INTO conversation_turns (session_id, role, message, username) "
+                    "VALUES (:session_id, :role, :message, :username)"
                 ),
-                {"session_id": session_id, "role": role, "message": message},
+                {"session_id": session_id, "role": role, "message": message, "username": self._username},
             )
             await session.commit()
 

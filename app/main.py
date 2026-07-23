@@ -49,6 +49,7 @@ from app.routers.knowledge import router as knowledge_router
 from app.routers.feedback import router as feedback_router
 from app.routers.prompts import router as prompts_router
 from app.routers.security import router as security_router
+from app.routers.sessions import router as sessions_router
 from app.routers.sso import router as sso_router
 from app.routers.tenants import router as tenants_router
 from app.middleware.tenant import TenantMiddleware
@@ -376,6 +377,7 @@ def create_app() -> FastAPI:
     app.include_router(knowledge_router)
     app.include_router(prompts_router)
     app.include_router(security_router)
+    app.include_router(sessions_router)
     app.include_router(tenants_router)
 
     @app.get("/health")

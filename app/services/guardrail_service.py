@@ -346,7 +346,7 @@ class GuardrailService:
                         "message_hash": _sha256(message),
                         "category":     decision.category,
                         "layer":        decision.layer,
-                        "confidence":   confidence,
+                        "confidence":   confidence if confidence is not None else 0.0,
                         "blocked":      not decision.allowed,
                         "flagged":      decision.flagged,
                     },

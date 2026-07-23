@@ -1,0 +1,43 @@
+Account Closure Policy — OpsAgent Banking
+
+CUSTOMER-INITIATED CLOSURE
+Customers may close their accounts at any time by submitting a written request (in-branch, online, or via authenticated agent request).
+Requirements before closure:
+1. Zero balance (or transfer of remaining funds to designated account)
+2. No outstanding loans, overdrafts, or fees
+3. All linked recurring payments and direct deposits must be redirected
+4. Debit cards and cheque books must be confirmed as destroyed or returned
+
+Processing time: 5–7 business days after all conditions are met.
+A closure confirmation letter is sent to the registered address within 10 days.
+
+BANK-INITIATED CLOSURE
+The bank may close an account for the following reasons:
+- Prolonged inactivity (no transactions for 24+ months)
+- Violation of terms and conditions
+- Suspected fraud or AML concerns
+- Court order or regulatory directive
+
+A 30-day notice is sent to the customer for inactivity closures.
+No advance notice is required for closure due to fraud, AML, or regulatory reasons.
+Remaining funds are mailed as a cashier's check to the last known address.
+
+DORMANT ACCOUNTS
+Accounts with no customer-initiated activity for 12 months are flagged as dormant.
+Dormant accounts: no debit transactions permitted, fees waived, interest continues.
+After 24 months dormant: account closed and funds escheated to the state if unreachable.
+Agents can reactivate a dormant account upon customer identity verification.
+
+JOINT ACCOUNT CLOSURE
+Joint accounts require written consent from ALL account holders for closure.
+In the event of a deceased joint holder, a death certificate and survivor's request are required.
+
+FROZEN ACCOUNTS
+Accounts subject to a court freeze, AML hold, or compliance hold cannot be closed until the hold is lifted.
+Agents must check the account status before initiating any closure.
+
+AGENT ACTIONS
+To initiate closure on behalf of a customer: submit an approval request via the action workflow.
+To check if an account is eligible for closure: use the account lookup tool.
+To place a hold preventing closure: use the freeze account tool.
+To reactivate a dormant account: use the account lookup tool to verify status, then create an approval.

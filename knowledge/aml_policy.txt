@@ -1,0 +1,41 @@
+Anti-Money Laundering (AML) Policy — OpsAgent Banking
+
+PURPOSE
+This policy establishes procedures to detect, prevent, and report money laundering and terrorist financing activities in compliance with the Bank Secrecy Act (BSA), USA PATRIOT Act, and FinCEN regulations.
+
+CUSTOMER DUE DILIGENCE (CDD)
+All new customers undergo CDD at account opening:
+- Standard CDD: Identity verification (name, DOB, address, government ID) for individuals
+- Enhanced CDD (EDD): Required for high-risk customers including PEPs, high-net-worth individuals, and business customers
+- Beneficial ownership: For legal entities, the ultimate beneficial owner (UBO) holding 25%+ must be identified
+
+POLITICALLY EXPOSED PERSONS (PEPs)
+PEPs include current or former government officials, senior executives of state-owned enterprises, and their close family members.
+PEP accounts require Enhanced Due Diligence and senior management approval.
+PEP status is screened at onboarding and re-screened monthly.
+Agents should flag any account where a customer self-identifies or is identified as a PEP.
+
+TRANSACTION MONITORING
+Automated monitoring runs 24/7 on all transactions.
+High-risk triggers include:
+- Cash transactions above $10,000 (CTR filing required)
+- Multiple transactions below $10,000 that appear to be structuring
+- Sudden large transfers inconsistent with account history
+- Wire transfers to high-risk jurisdictions (FATF grey/black list countries)
+- Rapid movement of funds (in and out within 24 hours)
+
+SUSPICIOUS ACTIVITY REPORTS (SARs)
+SARs must be filed within 30 days of detecting suspicious activity (60 days if no suspect identified).
+Do not tip off the customer that a SAR has been or may be filed.
+Agents must escalate to the Compliance team — do not block the account unilaterally without compliance approval.
+
+OFAC SCREENING
+All customers and counterparties are screened against OFAC Specially Designated Nationals (SDN) list.
+Any match results in immediate account freeze and escalation to Compliance.
+Agents must not process any transaction for an OFAC-matched entity.
+
+AGENT RESPONSIBILITIES
+- Report any customer behavior that seems designed to evade reporting thresholds
+- Do not process transactions you believe are suspicious — escalate via the flag for review tool
+- Do not inform customers about AML investigations
+- All AML flags are confidential and must be handled through secure channels

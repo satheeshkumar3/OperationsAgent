@@ -1,0 +1,36 @@
+name: Deploy Python Agent
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to RunPod
+        env:
+          SSH_KEY: ${{ secrets.RUNPOD_SSH_KEY }}
+          POD_HOST: ${{ secrets.RUNPOD_HOST }}
+          POD_PORT: ${{ secrets.RUNPOD_PORT }}
+        run: |
+          echo "$SSH_KEY" > /tmp/deploy_key
+          chmod 600 /tmp/deploy_key
+
+          # Push source to pod
+          git archive --format=tar HEAD | \
+            ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key -p $POD_PORT \
+              root@$POD_HOST "cd /workspace/python-agent && tar x --overwrite"
+
+          # Migrate + restart
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key -p $POD_PORT \
+            root@$POD_HOST "
+              cd /workspace/python-agent
+              export \$(grep -v '^#' .env | xargs)
+              venv/bin/alembic upgrade head
+              supervisorctl restart python-agent
+              sleep 3
+              curl -sf http://localhost:8000/health | python3 -m json.tool
+            "

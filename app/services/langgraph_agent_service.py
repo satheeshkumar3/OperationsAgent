@@ -594,7 +594,8 @@ class LangGraphAgentService:
     ) -> AgentChatResponse:
         trace_id, started_at = self.observability_service.start_trace()
         set_trace_id(trace_id)
-        sid = await self.memory_service.get_or_create_session_id(session_id)
+        mem = self.memory_service.with_username(username) if hasattr(self.memory_service, "with_username") else self.memory_service
+        sid = await mem.get_or_create_session_id(session_id)
 
         # ── Cache check — skip full pipeline for repeated questions ──────────
         # Action route is never cached (side-effects, approval IDs must be unique).
@@ -605,16 +606,16 @@ class LangGraphAgentService:
             )
             if cached:
                 logger.debug("ResponseCache HIT for message %r", message[:60])
-                await self.memory_service.add_user_message(sid, message)
-                await self.memory_service.add_agent_message(sid, cached["reply"])
+                await mem.add_user_message(sid, message)
+                await mem.add_agent_message(sid, cached["reply"])
                 return AgentChatResponse(
                     **{**cached, "session_id": sid,
                        "trace_id": trace_id,
-                       "memory_size": await self.memory_service.get_memory_size(sid),
+                       "memory_size": await mem.get_memory_size(sid),
                        "duration_ms": self.observability_service.elapsed_ms(started_at)}
                 )
 
-        await self.memory_service.add_user_message(sid, message)
+        await mem.add_user_message(sid, message)
 
         cfg: dict[str, Any] = {
             "run_name": f"opsagent-{sid[:8]}",
@@ -661,7 +662,7 @@ class LangGraphAgentService:
             allowed=True, reason="unknown", category="unknown"
         )
 
-        await self.memory_service.add_agent_message(sid, reply)
+        await mem.add_agent_message(sid, reply)
 
         # ── Cache write — store result for future identical requests ─────────
         # Never cache: action route (approval IDs unique), blocked requests,
@@ -738,7 +739,7 @@ class LangGraphAgentService:
         return AgentChatResponse(
             reply=reply, source=source, route=route,
             route_confidence=confidence, trace_id=trace_id, session_id=sid,
-            memory_size=await self.memory_service.get_memory_size(sid),
+            memory_size=await mem.get_memory_size(sid),
             llm_enabled=self.llm_service.enabled,
             provider=self.llm_service.provider_name,
             model=self.llm_service.model_name,

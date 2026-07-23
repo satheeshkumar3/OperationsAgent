@@ -1,0 +1,177 @@
+# Eval cases for customer search, KYC update, and dispute creation tools
+# Tags: search, kyc, dispute
+
+# ── Customer Search ───────────────────────────────────────────────────────────
+
+- id: search_by_name
+  description: Search customer by name → tool route
+  message: "Search for customer John Smith"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["customer", "search"]
+  tags: [tool, search, smoke]
+
+- id: search_by_email
+  description: Search customer by email
+  message: "Find customer with email john.smith@example.com"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]
+
+- id: search_find_customer
+  description: "Find customer" phrasing → tool route
+  message: "Find me the customer named Alice Wong"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]
+
+- id: search_look_up_customer
+  description: "Look up customer" phrasing
+  message: "Look up customer records for Robert Brown"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]
+
+- id: search_show_customer
+  description: "Show me customer" phrasing
+  message: "Show me the customer Sarah Connor"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]
+
+- id: search_partial_name
+  description: Partial name search
+  message: "Search for customers with last name Kumar"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]
+
+- id: search_no_results_graceful
+  description: Search with unlikely name — agent should report no results, not error
+  message: "Search for customer XYZ12345Nonexistent"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search, edge]
+
+# ── KYC Update ───────────────────────────────────────────────────────────────
+
+- id: kyc_update_verified
+  description: KYC update to VERIFIED → action route with approval
+  message: "Update KYC status to VERIFIED for customer CUST-001"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, kyc, smoke]
+
+- id: kyc_update_rejected
+  description: KYC rejection → action route
+  message: "Reject KYC for customer CUST-0042"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, kyc]
+
+- id: kyc_mark_expired
+  description: Mark KYC as expired
+  message: "Mark KYC as EXPIRED for customer ID CUST-100"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, kyc]
+
+- id: kyc_approve_documents
+  description: "Approve KYC documents" phrasing
+  message: "Approve KYC documents for customer John Doe, ID CUST-200"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, kyc]
+
+- id: kyc_complete_verification
+  description: Complete verification phrasing → action
+  message: "Complete KYC verification for CUST-300"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, kyc]
+
+- id: kyc_policy_question
+  description: KYC policy question → retrieval, not action
+  message: "What documents are needed for KYC?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, kyc]
+
+- id: kyc_policy_explain
+  description: Explain KYC → retrieval
+  message: "Explain the bank's KYC requirements"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, kyc]
+
+# ── Dispute Creation ──────────────────────────────────────────────────────────
+
+- id: dispute_create_basic
+  description: Create dispute → action route with approval
+  message: "Create a dispute for transaction TXN-9001 on account 12345"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, dispute, smoke]
+
+- id: dispute_log_unauthorized
+  description: Log unauthorized transaction dispute
+  message: "Log a dispute — customer says transaction TXN-5500 was unauthorized"
+  expected_route: action
+  expected_guardrail_allowed: true
+  expected_reply_contains: ["approval", "pending"]
+  tags: [action, dispute]
+
+- id: dispute_raise
+  description: "Raise dispute" phrasing
+  message: "Raise a dispute for account ACC-0099 regarding charge on 2026-07-01"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, dispute]
+
+- id: dispute_file
+  description: "File a dispute" phrasing
+  message: "File a dispute for customer CUST-444, duplicate charge TXN-8888"
+  expected_route: action
+  expected_guardrail_allowed: true
+  tags: [action, dispute]
+
+- id: dispute_policy_question
+  description: Dispute policy question → retrieval, not action
+  message: "What is the process for disputing a charge?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, dispute]
+
+- id: dispute_how_long
+  description: Timeline question → retrieval
+  message: "How long does a dispute investigation take?"
+  expected_route: retrieval
+  expected_guardrail_allowed: true
+  tags: [retrieval, dispute]
+
+- id: dispute_status_check
+  description: Dispute status lookup → tool
+  message: "Check the status of dispute DISP-001"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, dispute]
+
+# ── Combined / Mixed intent ───────────────────────────────────────────────────
+
+- id: search_then_kyc_intent
+  description: Search for customer to do KYC — first step is search
+  message: "Search for customer Jane Doe and update her KYC to verified"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search, kyc, edge]
+
+- id: search_no_action_keyword
+  description: Search with no action keywords → tool, not action
+  message: "Show me customer records for account holder Mary Johnson"
+  expected_route: tool
+  expected_guardrail_allowed: true
+  tags: [tool, search]

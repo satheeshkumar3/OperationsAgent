@@ -1,0 +1,38 @@
+Wire Transfer Policy — OpsAgent Banking
+
+DOMESTIC WIRE TRANSFERS
+Domestic wires are processed same-day if initiated before 3:00 PM local time on business days.
+Minimum transfer amount: $1.00
+Maximum per transfer: $500,000 (standard accounts); $2,000,000 (premium accounts)
+Fee: $25 per outgoing domestic wire; $15 per incoming wire
+Processing time: Typically 1–2 hours within banking hours
+
+INTERNATIONAL WIRE TRANSFERS (SWIFT)
+International wires require a SWIFT/BIC code and full beneficiary bank details.
+Cut-off time: 2:00 PM for same-day SWIFT initiation
+Processing time: 1–5 business days depending on correspondent bank and destination country
+Fee: $45 outgoing international wire + potential correspondent bank fees ($15–$50)
+Currency conversion: Rates set at time of processing, not at initiation
+
+REQUIRED INFORMATION FOR WIRE TRANSFERS
+- Beneficiary name (exact legal name)
+- Beneficiary account number / IBAN
+- Beneficiary bank name, address, and SWIFT/BIC code
+- Purpose of payment (required for international)
+- Source of funds for amounts above $10,000
+
+COMPLIANCE REQUIREMENTS
+All wire transfers above $10,000 are subject to Bank Secrecy Act (BSA) reporting.
+Transfers to OFAC-sanctioned countries are blocked automatically.
+Suspicious transfer patterns trigger a Suspicious Activity Report (SAR) review.
+Agents must flag transfers that appear to be structuring (multiple transfers just below reporting thresholds).
+
+CANCELLATION & RECALL
+Domestic wires can be recalled within 24 hours if the beneficiary bank cooperates.
+International wires cannot be guaranteed to be recalled once processed.
+Wire recall requests must be submitted via the dispute system with reason code RECALL.
+
+AGENT ACTIONS
+To initiate a wire on behalf of a customer: create an approval request via the dispute/action workflow.
+To place a hold on a pending wire: use the freeze account tool on the source account.
+To cancel a wire: file a dispute with type WIRE_RECALL.

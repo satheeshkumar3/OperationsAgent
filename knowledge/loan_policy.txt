@@ -1,0 +1,39 @@
+Personal Loan Policy — OpsAgent Banking
+
+LOAN PRODUCTS
+- Personal Loan: $1,000–$50,000, 12–60 months, fixed rate 7.5%–24.9% APR
+- Auto Loan: $5,000–$100,000, 24–84 months, fixed rate 5.9%–18.9% APR
+- Home Equity Line of Credit (HELOC): Up to 85% of home equity, variable rate (Prime + 0.5%–2.5%)
+- Secured Personal Loan: Backed by savings/CD, up to 90% of collateral value, rate = CD rate + 2%
+
+ELIGIBILITY CRITERIA
+Minimum credit score: 620 (standard); 720 for best rates
+Minimum monthly income: $1,500 after tax
+Maximum debt-to-income ratio: 43%
+Minimum account tenure: 90 days for existing customers; 180 days for new
+
+APPLICATION PROCESS
+1. Customer submits application online, in-branch, or via agent
+2. Soft credit check at application (no impact on credit score)
+3. Conditional approval or decline within 24 hours
+4. Hard credit check at full approval (credit score impact)
+5. Document verification: income proof, ID, bank statements (last 3 months)
+6. Funds disbursed within 2–5 business days of final approval
+
+REPAYMENT
+Payments due monthly on the same day as disbursement.
+Grace period: 10 days after due date before late fee applies.
+Late fee: $25 or 5% of missed payment (whichever is less).
+Prepayment: No prepayment penalty on personal loans. Auto loans have a 1% prepayment fee if paid off in first 12 months.
+
+DEFAULTS AND COLLECTIONS
+After 30 days past due: account flagged delinquent, credit bureau notification.
+After 90 days past due: account referred to collections.
+After 180 days: account charged off; balance sold to collections agency.
+Loan modification available for customers facing genuine hardship — must be requested before charge-off.
+
+AGENT ACTIONS
+Agents cannot approve or deny loans — this is handled by the underwriting system.
+Agents can: check loan status, explain policy, flag disputes on loan accounts.
+To dispute a loan decision: file a dispute with type LOAN_REVIEW.
+To report a hardship: flag the account for review with reason HARDSHIP_REQUEST.
