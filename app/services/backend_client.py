@@ -151,6 +151,62 @@ class BackendClient:
 
         return await _with_retry(_call, "fetch_customers", self._cb)
 
+    async def search_customers(self, query: str) -> list[CustomerSummary]:
+        url = f"{self.base_url}/api/v1/banking/customers"
+
+        async def _call():
+            r = await self._client.get(url, params={"q": query})
+            r.raise_for_status()
+            return [CustomerSummary.model_validate(item) for item in r.json()]
+
+        return await _with_retry(_call, f"search_customers({query!r})", self._cb)
+
+    async def update_kyc_status(self, customer_id: str, kyc_status: str) -> dict:
+        url = f"{self.base_url}/api/v1/banking/customers/{customer_id}/kyc-status"
+
+        async def _call():
+            r = await self._client.patch(
+                url,
+                json={"kycStatus": kyc_status},
+                headers={"Content-Type": "application/json"},
+            )
+            r.raise_for_status()
+            return r.json()
+
+        return await _with_retry(_call, f"update_kyc_status({customer_id}→{kyc_status})", self._cb)
+
+    async def create_dispute(self, customer_id: str, account_id: str | None,
+                             amount: str, description: str) -> dict:
+        url = f"{self.base_url}/api/v1/banking/disputes"
+        body: dict = {
+            "customerId": int(customer_id),
+            "amount": float(amount),
+            "description": description,
+        }
+        if account_id:
+            body["accountId"] = int(account_id)
+
+        async def _call():
+            r = await self._client.post(
+                url,
+                json=body,
+                headers={"Content-Type": "application/json"},
+            )
+            r.raise_for_status()
+            return r.json()
+
+        return await _with_retry(_call, f"create_dispute(customer={customer_id})", self._cb)
+
+    async def get_dispute(self, dispute_id: str) -> dict:
+        url = f"{self.base_url}/api/v1/banking/disputes/{dispute_id}"
+
+        async def _call():
+            r = await self._client.get(url)
+            r.raise_for_status()
+            return r.json()
+
+        return await _with_retry(_call, f"get_dispute({dispute_id})", self._cb)
+
     async def fetch_accounts(self, customer_id: str | None = None) -> list[dict]:
         """GET /api/v1/banking/accounts  or  /customers/{id}/accounts."""
         if customer_id:

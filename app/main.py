@@ -78,12 +78,16 @@ from app.services.tool_selector import ToolSelector
 from app.services.users.factory import build_user_store
 from app.services.workflow_router import WorkflowRouter
 from app.tools.account_lookup_tool import AccountLookupTool
+from app.tools.create_dispute_tool import CreateDisputeTool
 from app.tools.customer_lookup_tool import CustomerLookupTool
+from app.tools.customer_search_tool import CustomerSearchTool
 from app.tools.flag_review_tool import FlagForReviewTool
 from app.tools.freeze_account_tool import FreezeAccountTool
 from app.tools.knowledge_search_tool import KnowledgeSearchTool
 from app.tools.transaction_lookup_tool import TransactionLookupTool
 from app.tools.unfreeze_account_tool import UnfreezeAccountTool
+from app.tools.update_kyc_status_tool import UpdateKycStatusTool
+from app.services.notification_service import NotificationService
 
 _KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
 
@@ -157,13 +161,17 @@ def create_app() -> FastAPI:
     guardrail_service.set_llm_service(llm_service)
     tool_selector = ToolSelector()
 
-    freeze_tool   = FreezeAccountTool(backend_client)
-    unfreeze_tool = UnfreezeAccountTool(backend_client)
-    flag_tool     = FlagForReviewTool(backend_client)
+    freeze_tool      = FreezeAccountTool(backend_client)
+    unfreeze_tool    = UnfreezeAccountTool(backend_client)
+    flag_tool        = FlagForReviewTool(backend_client)
+    dispute_tool     = CreateDisputeTool(backend_client)
+    kyc_tool         = UpdateKycStatusTool(backend_client)
     action_tool_registry = {
         freeze_tool.action_name:   freeze_tool,
         unfreeze_tool.action_name: unfreeze_tool,
         flag_tool.action_name:     flag_tool,
+        dispute_tool.action_name:  dispute_tool,
+        kyc_tool.action_name:      kyc_tool,
     }
 
     oidc_providers = build_oidc_providers(
@@ -274,10 +282,13 @@ def create_app() -> FastAPI:
                 reranker=reranker,         # BGE cross-encoder reranker
             )
 
+            notification_service = NotificationService()
+
             approval_store   = build_approval_store(persistence)
             approval_service = ApprovalService(
                 store=approval_store,
                 action_registry=action_tool_registry,
+                notification_service=notification_service,
             )
 
             trace_store = PostgresTraceStore(persistence.engine)
@@ -294,6 +305,7 @@ def create_app() -> FastAPI:
             )
             tool_registry = ToolRegistry([
                 CustomerLookupTool(backend_client),
+                CustomerSearchTool(backend_client),
                 AccountLookupTool(backend_client),
                 TransactionLookupTool(backend_client),
                 KnowledgeSearchTool(vector_retriever=vector_retriever),

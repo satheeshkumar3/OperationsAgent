@@ -24,6 +24,26 @@ _ACTION_KEYWORDS = (
     "lock account",
     "unlock account",
     "block account",
+    # dispute actions
+    "create dispute",
+    "open dispute",
+    "raise dispute",
+    "file dispute",
+    "initiate dispute",
+    "submit dispute",
+    "log dispute",
+    "dispute transaction",
+    "chargeback",
+    # kyc actions
+    "update kyc",
+    "mark kyc",
+    "set kyc",
+    "verify kyc",
+    "kyc verified",
+    "kyc status",
+    "kyc approved",
+    "kyc rejected",
+    "kyc expired",
 )
 
 # Question prefixes that signal policy/retrieval intent (not action)

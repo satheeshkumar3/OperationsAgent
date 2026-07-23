@@ -29,6 +29,13 @@ class ToolSelector:
         )):
             return "get_accounts"
 
+        # Search by name/email is more specific than generic customer lookup
+        if any(kw in normalized for kw in (
+            "search for", "find customer", "look up customer",
+            "lookup customer", "search customer",
+        )):
+            return "search_customers"
+
         if any(kw in normalized for kw in (
             "customer", "customers",
             "user", "users",

@@ -104,6 +104,7 @@ class CustomerSummary(BaseModel):
     full_name: str = Field(alias="fullName")
     email: str
     status: str
+    kyc_status: str = Field(alias="kycStatus", default="PENDING")
 
 
 class UserRecord(BaseModel):

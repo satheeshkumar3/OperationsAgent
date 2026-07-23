@@ -23,9 +23,11 @@ class ApprovalService:
         self,
         store: ApprovalStore,
         action_registry: dict,   # action_name → ActionTool instance (injected later)
+        notification_service=None,
     ) -> None:
         self._store = store
         self._action_registry = action_registry
+        self._notifier = notification_service
 
     async def get(self, approval_id: str) -> ApprovalRecord | None:
         return await self._store.get(approval_id)
@@ -58,6 +60,13 @@ class ApprovalService:
             "Approval requested: id=%s action=%s by=%s",
             record.id, action, requested_by,
         )
+        if self._notifier is not None:
+            await self._notifier.notify_approval_pending(
+                approval_id=record.id,
+                action=action,
+                reason=reason,
+                requested_by=requested_by,
+            )
         return record
 
     async def approve(
