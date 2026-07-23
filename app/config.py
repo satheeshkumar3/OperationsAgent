@@ -123,7 +123,7 @@ def load_settings() -> Settings:
         embedding_device=os.getenv("EMBEDDING_DEVICE", "auto").strip().lower(),
         embedding_cache_size=int(os.getenv("EMBEDDING_CACHE_SIZE", "512")),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        reranker_type=os.getenv("RERANKER_TYPE", "llm").strip().lower(),
+        reranker_type=os.getenv("RERANKER_TYPE", "bge").strip().lower(),
         reranker_model=os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3").strip(),
         reranker_batch_size=int(os.getenv("RERANKER_BATCH_SIZE", "32")),
         reranker_device=os.getenv("RERANKER_DEVICE", "auto").strip().lower(),

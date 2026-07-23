@@ -87,45 +87,46 @@ class RetentionService:
             await asyncio.sleep(24 * 60 * 60)   # 24 hours
             await self.run_once()
 
+    async def _purge(self, conn, sql: str, key: str, results: dict) -> None:
+        """Run one DELETE inside a savepoint so a failure doesn't abort the outer tx."""
+        try:
+            await conn.execute(text("SAVEPOINT retention_sp"))
+            r = await conn.execute(text(sql))
+            results[key] = r.rowcount
+            await conn.execute(text("RELEASE SAVEPOINT retention_sp"))
+        except Exception:
+            await conn.execute(text("ROLLBACK TO SAVEPOINT retention_sp"))
+            results[key] = -1
+
     async def run_once(self) -> dict[str, int]:
         """Execute all retention purges. Returns row counts per table."""
         results: dict[str, int] = {}
         try:
             async with self._engine.begin() as conn:
 
-                # agent_traces — must check table exists (optional feature)
-                try:
-                    r = await conn.execute(
-                        text(f"DELETE FROM agent_traces WHERE started_at < NOW() - INTERVAL '{self._traces_days} days'")
-                    )
-                    results["agent_traces"] = r.rowcount
-                except Exception:
-                    results["agent_traces"] = -1   # table may not exist yet
-
-                # conversation_turns
-                r = await conn.execute(
-                    text(f"DELETE FROM conversation_turns WHERE created_at < NOW() - INTERVAL '{self._turns_days} days'")
+                await self._purge(
+                    conn,
+                    f"DELETE FROM agent_traces WHERE started_at < NOW() - INTERVAL '{self._traces_days} days'",
+                    "agent_traces", results,
                 )
-                results["conversation_turns"] = r.rowcount
 
-                # security_events
-                try:
-                    r = await conn.execute(
-                        text(f"DELETE FROM security_events WHERE occurred_at < NOW() - INTERVAL '{self._security_days} days'")
-                    )
-                    results["security_events"] = r.rowcount
-                except Exception:
-                    results["security_events"] = -1
-
-                # approval_requests — only completed/rejected/cancelled (never pending/approved)
-                r = await conn.execute(
-                    text(
-                        f"DELETE FROM approval_requests "
-                        f"WHERE requested_at < NOW() - INTERVAL '{self._approval_days} days' "
-                        f"AND status IN ('executed','rejected','cancelled')"
-                    )
+                await self._purge(
+                    conn,
+                    f"DELETE FROM conversation_turns WHERE created_at < NOW() - INTERVAL '{self._turns_days} days'",
+                    "conversation_turns", results,
                 )
-                results["approval_requests"] = r.rowcount
+
+                await self._purge(
+                    conn,
+                    f"DELETE FROM security_events WHERE occurred_at < NOW() - INTERVAL '{self._security_days} days'",
+                    "security_events", results,
+                )
+
+                await self._purge(
+                    conn,
+                    f"DELETE FROM approval_requests WHERE requested_at < NOW() - INTERVAL '{self._approval_days} days' AND status IN ('executed','rejected','cancelled')",
+                    "approval_requests", results,
+                )
 
                 # Count docs expiring within 7 days (for alerting)
                 try:
